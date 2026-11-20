@@ -7,6 +7,10 @@
  * stands on its own: a consumer reading only `.message` should not need a field
  * to understand the failure. Fields are for programmatic access.
  *
+ * A `name` is the package and the class, `"@ghostry/harness:EachTableError"`,
+ * so it identifies an error where `instanceof` cannot: across two installed
+ * copies of this package, or after the error is serialized.
+ *
  * @module
  */
 
@@ -16,7 +20,7 @@
 export abstract class HarnessError extends Error {
   constructor() {
     super();
-    this.name = "HarnessError";
+    this.name = "@ghostry/harness:HarnessError";
   }
 }
 
@@ -42,7 +46,7 @@ export namespace HarnessError {
       public readonly second: string,
     ) {
       super();
-      this.name = "IntegrationKeyCollisionError";
+      this.name = "@ghostry/harness:IntegrationKeyCollisionError";
       this.message =
         `initialize({ integrations }) received two integrations that both `
         + `contribute "${key}": "${first}" and "${second}".`;
@@ -67,7 +71,7 @@ export namespace HarnessError {
       public readonly integration: string,
     ) {
       super();
-      this.name = "PrototypePollutionError";
+      this.name = "@ghostry/harness:PrototypePollutionError";
       this.message =
         `initialize({ integrations }) received "${integration}" contributing `
         + `"${key}". Context keys cannot be "__proto__", "constructor", or `
@@ -94,7 +98,7 @@ export namespace HarnessError {
       public readonly integration: string,
     ) {
       super();
-      this.name = "ReservedContextKeyError";
+      this.name = "@ghostry/harness:ReservedContextKeyError";
       this.message =
         `initialize({ integrations }) received "${integration}" contributing `
         + `"${key}". That key is written by \`.each\` onto every expanded `
@@ -121,7 +125,7 @@ export namespace HarnessError {
       public readonly detail: string,
     ) {
       super();
-      this.name = "EachTableError";
+      this.name = "@ghostry/harness:EachTableError";
       this.message =
         reason === "incomplete"
           ? `.each received an incomplete table: ${detail}. Supply one value `
@@ -150,7 +154,7 @@ export namespace HarnessError {
       public readonly wanted: ReadonlyArray<string>,
     ) {
       super();
-      this.name = "ModifierUnsupportedError";
+      this.name = "@ghostry/harness:ModifierUnsupportedError";
       this.message =
         `it.${modifier}(true) cannot gate this test: the framework's it `
         + `exposes none of ${wanted.map((name) => `"${name}"`).join(", ")}. `
@@ -185,7 +189,7 @@ export namespace HarnessError {
       public readonly hook: "beforeEach" | "afterEach",
     ) {
       super();
-      this.name = "AmbientHookError";
+      this.name = "@ghostry/harness:AmbientHookError";
       this.message =
         `${hook}() was called with no suite in scope, so this library has `
         + `nothing to attach it to. Inside an addressed describe, access it `
@@ -215,7 +219,7 @@ export namespace HarnessError {
       public readonly suite: string,
     ) {
       super();
-      this.name = "AsyncDescribeError";
+      this.name = "@ghostry/harness:AsyncDescribeError";
       this.message =
         `describe(${JSON.stringify(suite)}) returned a thenable but declares no `
         + `scope parameter, so its registrations would be ambient and land at `
@@ -247,7 +251,7 @@ export namespace HarnessError {
       public readonly received: string,
     ) {
       super();
-      this.name = "IntegrationFrameResultError";
+      this.name = "@ghostry/harness:IntegrationFrameResultError";
       this.message =
         `The \`frame\` of integration ${JSON.stringify(integration)} returned `
         + `${received} rather than a generator. Declare it as \`*frame()\` or `
@@ -281,7 +285,7 @@ export namespace HarnessError {
       public readonly received: string,
     ) {
       super();
-      this.name = "IntegrationFrameWrapperError";
+      this.name = "@ghostry/harness:IntegrationFrameWrapperError";
       this.message =
         `The \`frame\` of integration ${JSON.stringify(integration)} yielded `
         + `${received}. Yield nothing, or a function that takes the body, runs `
@@ -310,7 +314,7 @@ export namespace HarnessError {
       public readonly integration: string,
     ) {
       super();
-      this.name = "IntegrationFrameYieldError";
+      this.name = "@ghostry/harness:IntegrationFrameYieldError";
       this.message =
         `The \`frame\` of integration ${JSON.stringify(integration)} yielded `
         + `more than once. A frame has one suspension point: everything before `
@@ -346,7 +350,7 @@ export namespace HarnessError {
       public readonly actual: string,
     ) {
       super();
-      this.name = "ConformanceError";
+      this.name = "@ghostry/harness:ConformanceError";
       this.message =
         `The runner does not satisfy: ${check}.\n`
         + `  expected: ${expected}\n`
@@ -387,7 +391,7 @@ export namespace HarnessError {
       public readonly cause?: unknown,
     ) {
       super();
-      this.name = "AttestationError";
+      this.name = "@ghostry/harness:AttestationError";
       this.message =
         `attest.${attestation}${label === undefined ? "" : ` (${label})`} failed.\n`
         + `  expected: ${expected}\n`

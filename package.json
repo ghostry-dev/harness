@@ -2,7 +2,7 @@
   "name": "@ghostry/harness",
   "version": "0.0.7",
   "license": "MIT",
-  "description": "A context-aware wrapper for integrations over a Jest-compatible test framework.",
+  "description": "Run integrations around every test, on any Jest-compatible runner.",
   "keywords": [
     "testing",
     "jest",
@@ -16,7 +16,7 @@
     "type": "git",
     "url": "git+https://github.com/ghostry-dev/harness"
   },
-  "homepage": "https://github.com/ghostry-dev/harness",
+  "homepage": "https://docs.ghostry.dev/harness",
   "bugs": "https://github.com/ghostry-dev/harness/issues",
   "type": "module",
   "sideEffects": false,
@@ -50,11 +50,11 @@
     "build:clean": "find ./dist -type f -name '*.tsbuildinfo' -delete",
     "build": "bun run build:reset && bun run build:compile && bun run build:types && bun run build:verify && bun run build:clean",
     "build:rsdoctor": "bun run build:reset && bun run build:compile:rsdoctor && bun run build:types && bun run build:verify && bun run build:clean",
-    "check": "tsc --noEmit",
-    "check:ts5": "bun --bun ./node_modules/typescript-5/lib/tsc.js --noEmit",
-    "check:jsr": "DENO_BIN_PATH=$PWD/node_modules/.bin/deno bunx --no-install jsr publish --dry-run --allow-dirty",
+    "typecheck": "tsc --noEmit",
+    "typecheck:ts5": "bun --bun ./node_modules/typescript-5/lib/tsc.js --noEmit",
+    "typecheck:jsr": "DENO_BIN_PATH=$PWD/node_modules/.bin/deno bunx --no-install jsr publish --dry-run --allow-dirty",
     "format": "bunx --no-install oxfmt .",
-    "test": "bun run check && bun run check:ts5 && bun run check:jsr && bun test",
+    "test": "bun run typecheck && bun run typecheck:ts5 && bun run typecheck:jsr && bun test",
     "verify": "bun run build && bun run test"
   },
   "files": [
