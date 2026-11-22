@@ -4,7 +4,7 @@ export default defineConfig({
   lib: [
     {
       format: "esm",
-      syntax: "es2019",
+      syntax: "es2022",
       bundle: false,
       autoExtension: false,
       dts: false,
