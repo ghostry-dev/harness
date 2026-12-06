@@ -135,3 +135,12 @@ export type {
 } from "./Surface/Types.ts";
 
 export type { AnyFn } from "./Utility/Types.ts";
+
+/**
+ * Compile-time assertions for type tests: `Equals` is exact type identity,
+ * `Extends` is one-way assignability, and `Expect` accepts only `true`, so
+ * `Expect<Equals<A, B>>` fails `tsc` unless `A` and `B` are the same type. They
+ * are here so every library's type tests share one definition rather than each
+ * carrying a copy.
+ */
+export type { Equals, Expect, Extends } from "./Assertion/Types.ts";

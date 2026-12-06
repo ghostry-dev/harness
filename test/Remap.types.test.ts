@@ -1,21 +1,13 @@
 import {
   initialize,
   remap,
+  type Equals,
+  type Expect,
   type Integration,
   type Provider,
   type RemapArgs,
 } from "@ghostry/harness";
 import { recordingFramework } from "./fixtures/framework.ts";
-
-/**
- * Compile-time assertions — see `Initialize.types.test.ts` for why
- * `Equal`/`Expect` are shaped this way.
- */
-type Equal<A, B> =
-  (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2
-    ? true
-    : false;
-type Expect<_ extends true> = true;
 
 type ExternContext = { extern: { mock: string }; spare: number };
 
@@ -65,7 +57,7 @@ type MockProvider = (typeof lifted)["provides"]["mock"];
 const inference = remap(extern, {
   provides: {
     inferred: (args) => {
-      const ok: Equal<typeof args, RemapArgs<ExternContext, void>> = true;
+      const ok: Equals<typeof args, RemapArgs<ExternContext, void>> = true;
       return ok;
     },
   },
@@ -78,14 +70,14 @@ export type Assertions = [
    * `Initialized` and `assertKeys` needed no change.
    */
   Expect<
-    Equal<typeof lifted, Integration<{ mock: string; helper: number }, void>>
+    Equals<typeof lifted, Integration<{ mock: string; helper: number }, void>>
   >,
   /**
    * The wrapped integration's `$Established` passes through unchanged: the
    * frame is delegated, not replaced.
    */
   Expect<
-    Equal<
+    Equals<
       typeof rescoped,
       Integration<{ connection: { id: number } }, { id: number }>
     >
@@ -96,32 +88,32 @@ export type Assertions = [
    * from the type as it is at runtime.
    */
   Expect<
-    Equal<
+    Equals<
       Parameters<ItFn>[0],
       { readonly mock: string; readonly helper: number }
     >
   >,
-  Expect<Equal<Parameters<ComposedItFn>[0], { readonly mock: string }>>,
+  Expect<Equals<Parameters<ComposedItFn>[0], { readonly mock: string }>>,
   Expect<
-    Equal<Parameters<RescopedItFn>[0], { readonly connection: { id: number } }>
+    Equals<Parameters<RescopedItFn>[0], { readonly connection: { id: number } }>
   >,
   /**
    * What comes _out_ is an ordinary `Provider`: `RemapArgs` exists only on the
    * input side, and nothing downstream has to know the integration was
    * wrapped.
    */
-  Expect<Equal<MockProvider, Provider<string, void>>>,
+  Expect<Equals<MockProvider, Provider<string, void>>>,
   /**
    * The inference claim itself, asserted where it happens. Nothing here is
    * annotated, so this compiles only if `$Context` was fixed from `remap`'s
    * first parameter before its second was checked.
    */
   Expect<
-    Equal<(typeof inference)["provides"]["inferred"], Provider<true, void>>
+    Equals<(typeof inference)["provides"]["inferred"], Provider<true, void>>
   >,
   /**
    * `remap` is two parameters, and its options object is one shape whatever the
    * remapping contributes.
    */
-  Expect<Equal<Parameters<typeof remap>["length"], 2>>,
+  Expect<Equals<Parameters<typeof remap>["length"], 2>>,
 ];
