@@ -173,6 +173,19 @@ export function attestations(expect: AnyFn): Attest {
     }
   }
 
+  function truly(value: unknown, label?: string): void {
+    delegate(expect, value, messageFor("truly", label, "true"), ["toBe"], true);
+
+    if (value !== true) {
+      throw new HarnessError.AttestationError(
+        "truly",
+        label,
+        "true",
+        render(value),
+      );
+    }
+  }
+
   function instanceOf(
     value: unknown,
     constructor: AnyConstructor,
@@ -388,6 +401,7 @@ export function attestations(expect: AnyFn): Attest {
   return {
     definite,
     definitely,
+    truly,
     instanceOf,
     variant,
     that,

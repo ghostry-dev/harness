@@ -37,6 +37,31 @@ export function definitelyReturnsNonNullable(): void {
   expect<Equals<typeof value, string>>();
 }
 
+export function trulyNarrowsAnExpression(): void {
+  const value = source<string | number>();
+  attest.truly(typeof value === "string");
+  expect<Equals<typeof value, string>>();
+}
+
+export function trulyNarrowsADiscriminant(): void {
+  const event = source<Event>();
+  attest.truly(event.kind === "err");
+  expect<
+    Equals<typeof event, { readonly kind: "err"; readonly message: string }>
+  >();
+}
+
+export function trulyNarrowsANegation(): void {
+  const value = source<string | undefined>();
+  attest.truly(!(value === undefined));
+  expect<Equals<typeof value, string>>();
+}
+
+export function trulyRejectsANonBoolean(): void {
+  // @ts-expect-error — truthy is not `true`
+  attest.truly(1);
+}
+
 export function instanceOfNarrows(): void {
   const value = source<unknown>();
   attest.instanceOf(value, HarnessError.EachTableError);

@@ -488,6 +488,16 @@ export type Attest = {
     label?: string,
   ) => NonNullable<$Value>;
 
+  /**
+   * The value is `true` itself, not merely truthy, so a non-boolean is a
+   * compile error rather than a check that `0` or `""` could quietly fail.
+   * Narrows whatever expression it is handed, as an `if` would:
+   * `attest.truly(event.kind === "err")` narrows `event`. There is no
+   * `falsely`, since TypeScript has no `asserts !value`; `attest.truly(!cond)`
+   * asserts and narrows the negation.
+   */
+  readonly truly: (value: boolean, label?: string) => asserts value;
+
   /** The value is an instance of `constructor`. */
   readonly instanceOf: <$Constructor extends AnyConstructor>(
     value: unknown,

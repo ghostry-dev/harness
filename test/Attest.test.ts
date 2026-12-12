@@ -113,6 +113,13 @@ test("the backstop fails what a non-throwing or matcher-less runner lets through
     expect(error.actual).toBe("null");
     expect(error.message).toContain("attest.definite (user.address)");
 
+    const untrue = real.throws(HarnessError.AttestationError, () =>
+      attest.truly(false, "ready"),
+    );
+    expect(untrue.attestation).toBe("truly");
+    expect(untrue.expected).toBe("true");
+    expect(untrue.actual).toBe("false");
+
     real.throws(HarnessError.AttestationError, () =>
       attest.instanceOf(new Base(), Derived),
     );
@@ -138,6 +145,22 @@ test("definitely returns the same reference, and names itself on failure", () =>
     attest.definitely(undefined),
   );
   expect(error.attestation).toBe("definitely");
+});
+
+test("truly passes true alone, delegating to toBe(true)", () => {
+  const log: string[] = [];
+  const attest: Attest = attestFor("throwing", log);
+
+  attest.truly(true);
+  real.throws(MatcherFailure, () => attest.truly(false));
+  expect(log).toEqual(["toBe:pass", "toBe:fail"]);
+
+  /** Truthy is not `true`, even where a cast slips one past the types. */
+  const bare: Attest = attestFor("bare");
+  const error = real.throws(HarnessError.AttestationError, () =>
+    bare.truly(1 as unknown as boolean),
+  );
+  expect(error.actual).toBe("1");
 });
 
 test("instanceOf, variant and that pass what they should", () => {
@@ -300,6 +323,7 @@ test("under bun, a failed check is bun's own error", async () => {
   for (const error of [
     real.throws(Error, () => real.definite(undefined)),
     real.throws(Error, () => real.definite(null)),
+    real.throws(Error, () => real.truly(false)),
     real.throws(Error, () => real.instanceOf(new Base(), Derived)),
     real.throws(Error, () =>
       real.variant({ kind: "ok", value: 1 } as Event, "kind", "err"),
